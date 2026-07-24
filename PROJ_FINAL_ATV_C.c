@@ -82,8 +82,47 @@ void BuscFunc(){
 }
 
 void AltFunc(){
-	printf("Alterar funcionario\n");
-};
+	
+	int cod;
+	int encontrou=0;
+	
+	FILE *arquivo;
+	struct funcionario funcionario;
+	arquivo = fopen("funcionarios.dat", "r+b");
+	
+	if(arquivo==NULL){
+		printf("Erro ao ler aquivo");
+		return;
+	}
+	
+	printf("INFORME O COD DO FUNCIONARIO QUE ESTA PROCURANDO:"); scanf("%d", &cod);
+	
+	while(fread(&funcionario,sizeof(struct funcionario),1,arquivo) == 1){
+
+        if(funcionario.cod == cod){
+        	printf("NOVO NOME:"); scanf(" %49[^\n]", funcionario.nome);
+        	printf("NOVO CARGO:"); scanf(" %29[^\n]", funcionario.cargo);
+        	printf("NOVO SALARIO:"); scanf("%f", &funcionario.sal);
+        	
+        	fseek(arquivo, -(long)sizeof(struct funcionario), SEEK_CUR);
+	
+			if(fwrite(&funcionario, sizeof(struct funcionario), 1, arquivo)==1){
+				printf("FUNCIONARIO ALTERADO COM SUCESSO!");
+			} else {
+				printf("ERRO NA ALTERACAO DE FUNCIONARIO!");
+			}
+        	
+        	encontrou=1;
+        	break;
+		}
+	}
+		if (encontrou==0){
+			printf("FUNCIONARIO INEXISTENTE!!");
+		}
+		
+	fclose(arquivo);	
+}
+
 void ExcluirFunc(){
 	printf("Exluir funcionario\n");
 };
@@ -112,11 +151,6 @@ int main (){
 			
 			case 1:
 				CadastrarFunc(&funcionario);
-				printf("\n=== FUNCIONARIO CADASTRADO ===\n");
-				printf("Codigo: %d\n", funcionario.cod);
-				printf("Nome: %s\n", funcionario.nome);
-				printf("Cargo: %s\n", funcionario.cargo);
-				printf("Salario: %.2f\n", funcionario.sal);	
 				break;
 			case 2:
 				ListFunci();
